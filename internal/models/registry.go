@@ -64,11 +64,13 @@ type Model struct {
 var defaultModels = []Model{
 	{Alias: "claude-fable-5-1", BedrockID: "anthropic.claude-fable-5-1", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-fable-5", BedrockID: "anthropic.claude-fable-5", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
+	{Alias: "claude-opus-5-6", BedrockID: "anthropic.claude-opus-5-6", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-opus-5-5", BedrockID: "anthropic.claude-opus-5-5", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-opus-5", BedrockID: "anthropic.claude-opus-5", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-opus-4-8", BedrockID: "anthropic.claude-opus-4-8", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-opus-4-7", BedrockID: "anthropic.claude-opus-4-7", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-opus-4-6", BedrockID: "anthropic.claude-opus-4-6-v1", OwnedBy: "anthropic", CrossRegion: true, ExclusiveSampling: true},
+	{Alias: "claude-sonnet-5-6", BedrockID: "anthropic.claude-sonnet-5-6", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-sonnet-5-5", BedrockID: "anthropic.claude-sonnet-5-5", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-sonnet-5", BedrockID: "anthropic.claude-sonnet-5", OwnedBy: "anthropic", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "claude-sonnet-4-6", BedrockID: "anthropic.claude-sonnet-4-6", OwnedBy: "anthropic", CrossRegion: true, ExclusiveSampling: true},
@@ -93,6 +95,7 @@ var defaultModels = []Model{
 	{Alias: "gpt-6.1-terra", BedrockID: "openai.gpt-6.1-terra", OwnedBy: "openai", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "gpt-6.2-sol", BedrockID: "openai.gpt-6.2-sol", OwnedBy: "openai", CrossRegion: true, NoSampling: true, Reasoning: true},
 	{Alias: "gpt-6.2-astra", BedrockID: "openai.gpt-6.2-astra", OwnedBy: "openai", CrossRegion: true, NoSampling: true, Reasoning: true},
+	{Alias: "gpt-6.3-astra", BedrockID: "openai.gpt-6.3-astra", OwnedBy: "openai", CrossRegion: true, NoSampling: true, Reasoning: true},
 
 	// The GPT-5 family is reachable only through the OpenAI Responses API on
 	// the bedrock-mantle endpoint — no Converse, no Invoke, no bedrock-runtime.

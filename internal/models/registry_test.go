@@ -135,6 +135,14 @@ func TestResolve_BackendAndRegionPrefix(t *testing.T) {
 		wantBackend Backend
 	}{
 		// Claude: cross-region prefix applies, Converse backend by default.
+		{"claude-opus-5-6", "global.anthropic.claude-opus-5-6", BackendConverse},
+		{"claude-opus-5-6:latest", "global.anthropic.claude-opus-5-6", BackendConverse},
+		{"anthropic.claude-opus-5-6", "global.anthropic.claude-opus-5-6", BackendConverse},
+		{"us.anthropic.claude-opus-5-6", "us.anthropic.claude-opus-5-6", BackendConverse},
+		{"claude-sonnet-5-6", "global.anthropic.claude-sonnet-5-6", BackendConverse},
+		{"claude-sonnet-5-6:latest", "global.anthropic.claude-sonnet-5-6", BackendConverse},
+		{"anthropic.claude-sonnet-5-6", "global.anthropic.claude-sonnet-5-6", BackendConverse},
+		{"us.anthropic.claude-sonnet-5-6", "us.anthropic.claude-sonnet-5-6", BackendConverse},
 		{"claude-opus-5-5", "global.anthropic.claude-opus-5-5", BackendConverse},
 		{"claude-sonnet-5-5", "global.anthropic.claude-sonnet-5-5", BackendConverse},
 		{"claude-haiku-5-5", "global.anthropic.claude-haiku-5-5", BackendConverse},
@@ -168,6 +176,10 @@ func TestResolve_BackendAndRegionPrefix(t *testing.T) {
 		{"gpt-6.2-astra:latest", "global.openai.gpt-6.2-astra", BackendConverse},
 		{"openai.gpt-6.2-astra", "global.openai.gpt-6.2-astra", BackendConverse},
 		{"us.openai.gpt-6.2-astra", "us.openai.gpt-6.2-astra", BackendConverse},
+		{"gpt-6.3-astra", "global.openai.gpt-6.3-astra", BackendConverse},
+		{"gpt-6.3-astra:latest", "global.openai.gpt-6.3-astra", BackendConverse},
+		{"openai.gpt-6.3-astra", "global.openai.gpt-6.3-astra", BackendConverse},
+		{"us.openai.gpt-6.3-astra", "us.openai.gpt-6.3-astra", BackendConverse},
 		// gpt-oss has no us./global. profile — the prefix must NOT be added, or
 		// Bedrock 400s on a nonexistent inference profile.
 		{"gpt-oss-120b", "openai.gpt-oss-120b-1:0", BackendConverse},
@@ -212,6 +224,8 @@ func TestResolve_Traits(t *testing.T) {
 		wantReasoning         bool
 	}{
 		{"claude-fable-5", true, false, true},
+		{"claude-opus-5-6", true, false, true},
+		{"claude-sonnet-5-6", true, false, true},
 		{"claude-opus-5-5", true, false, true},
 		{"claude-opus-5", true, false, true},
 		{"claude-opus-4-8", true, false, true},
@@ -230,6 +244,7 @@ func TestResolve_Traits(t *testing.T) {
 		{"gpt-6.2-astra", true, false, true},
 		{"gpt-6.2-astra:latest", true, false, true},
 		{"openai.gpt-6.2-astra", true, false, true},
+		{"gpt-6.3-astra", true, false, true},
 		{"gpt-5.6-sol", true, false, true},
 		{"gpt-5.6-terra", true, false, true},
 		{"gpt-5.6-luna", true, false, true},
@@ -244,6 +259,8 @@ func TestResolve_Traits(t *testing.T) {
 		// A fully-qualified inference profile ID must resolve to its registry
 		// entry, traits included — otherwise a client sending the prefixed form
 		// would get temperature forwarded to a model that 400s on it.
+		{"us.anthropic.claude-opus-5-6", true, false, true},
+		{"us.anthropic.claude-sonnet-5-6", true, false, true},
 		{"us.anthropic.claude-opus-5-5", true, false, true},
 		{"anthropic.claude-opus-5-5", true, false, true},
 		{"us.anthropic.claude-sonnet-5-5", true, false, true},
@@ -253,6 +270,7 @@ func TestResolve_Traits(t *testing.T) {
 		{"us.openai.gpt-6.1-terra", true, false, true},
 		{"us.openai.gpt-6.2-sol", true, false, true},
 		{"us.openai.gpt-6.2-astra", true, false, true},
+		{"us.openai.gpt-6.3-astra", true, false, true},
 	}
 	for _, tc := range cases {
 		got := r.Resolve(tc.in)

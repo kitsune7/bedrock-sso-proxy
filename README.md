@@ -180,7 +180,19 @@ Model aliases are defined in `internal/models/registry.go`. The registry maps fr
 
 Use `claude-haiku-5-5` for Claude Haiku 5.5 via Converse. With cross-region routing enabled, the alias resolves to `global.anthropic.claude-haiku-5-5`; use `us.anthropic.claude-haiku-5-5` to select the US profile explicitly. The proxy drops unsupported `temperature` and `top_p` settings and raises very small output-token budgets for adaptive thinking.
 
-Anthropic models, including `claude-opus-5-5` and `claude-sonnet-5-5`, the GPT-6 family (`gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.2-astra`), and `gpt-oss-120b` / `gpt-oss-20b` are served by Converse. Claude Opus 5.5 and Claude Sonnet 5.5 resolve to global cross-region inference profiles (for example, `global.anthropic.claude-opus-5-5` and `global.anthropic.claude-sonnet-5-5`); both use adaptive reasoning, so the proxy drops unsupported sampling parameters and raises very small output-token budgets. The GPT-6 models resolve similarly to their global profiles (for example, `gpt-6.2-astra` resolves to `global.openai.gpt-6.2-astra`); they also drop `temperature` and `top_p` and raise very small output-token budgets for reasoning. Note that `gpt-6-sol` / `gpt-6-luna` / `gpt-6.1-terra` are distinct from `gpt-5.6-sol` / `gpt-5.6-luna` / `gpt-5.6-terra`. The GPT-5 family (`gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5`, `gpt-5.4`) is served only by the Responses API on Bedrock Mantle — there is no Converse or Invoke path for them, they have no cross-region inference profiles, and they are in-region only: `us-east-1` and `us-east-2` for all of them, plus `us-west-2` for `gpt-5.6-terra` and `gpt-5.6-luna`. Set `-region` accordingly if you want to use them.
+Anthropic models, the GPT-6 family, and `gpt-oss-120b` / `gpt-oss-20b` are served by Converse. The following aliases use global inference profiles when cross-region routing is enabled (the default):
+
+| Alias | Global inference profile |
+| --- | --- |
+| `gpt-6.3-astra` | `global.openai.gpt-6.3-astra` |
+| `claude-sonnet-5-6` | `global.anthropic.claude-sonnet-5-6` |
+| `claude-opus-5-6` | `global.anthropic.claude-opus-5-6` |
+
+These models also support explicit `us.` inference profile IDs. For these models, Claude Opus and Sonnet 5.5, and earlier GPT-6 models, the proxy drops `temperature` and `top_p` and raises very small output-token budgets for reasoning.
+
+Claude Opus 5.6 requires Bedrock's `aws_review` data retention mode unless your account is approved for zero data retention on this model. Without it, Bedrock can list the model but reject completion requests. The proxy does not change this setting. Review the [AWS data retention requirements](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5-6.html#model-card-anthropic-claude-opus-5-6-data-retention) before enabling it; AWS can retain prompts and responses for up to 30 days.
+
+The GPT-5 family (`gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5`, `gpt-5.4`) is served only by the Responses API on Bedrock Mantle — there is no Converse or Invoke path for them, they have no cross-region inference profiles, and they are in-region only: `us-east-1` and `us-east-2` for all of them, plus `us-west-2` for `gpt-5.6-terra` and `gpt-5.6-luna`. Set `-region` accordingly if you want to use them.
 
 There are known gaps in the default registry. Add models as needed by editing `defaultModels` in `internal/models/registry.go`:
 
