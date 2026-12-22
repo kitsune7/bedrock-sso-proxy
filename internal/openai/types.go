@@ -5,16 +5,17 @@ import "encoding/json"
 // --- Request types ---
 
 type ChatCompletionRequest struct {
-	Model         string          `json:"model"`
-	Messages      []Message       `json:"messages"`
-	Stream        bool            `json:"stream,omitempty"`
-	MaxTokens     *int32          `json:"max_tokens,omitempty"`
-	Temperature   *float32        `json:"temperature,omitempty"`
-	TopP          *float32        `json:"top_p,omitempty"`
-	Stop          StringOrStrings `json:"stop,omitempty"`
-	Tools         []Tool          `json:"tools,omitempty"`
-	ToolChoice    json.RawMessage `json:"tool_choice,omitempty"`
-	StreamOptions *StreamOptions  `json:"stream_options,omitempty"`
+	Model           string          `json:"model"`
+	Messages        []Message       `json:"messages"`
+	Stream          bool            `json:"stream,omitempty"`
+	ReasoningEffort string          `json:"reasoning_effort,omitempty"`
+	MaxTokens       *int32          `json:"max_tokens,omitempty"`
+	Temperature     *float32        `json:"temperature,omitempty"`
+	TopP            *float32        `json:"top_p,omitempty"`
+	Stop            StringOrStrings `json:"stop,omitempty"`
+	Tools           []Tool          `json:"tools,omitempty"`
+	ToolChoice      json.RawMessage `json:"tool_choice,omitempty"`
+	StreamOptions   *StreamOptions  `json:"stream_options,omitempty"`
 }
 
 type StreamOptions struct {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -37,6 +38,7 @@ func TranslateRequest(ctx context.Context, req *openai.ChatCompletionRequest, m 
 	if inferCfg := translateInferenceConfig(req, m); inferCfg != nil {
 		input.InferenceConfig = inferCfg
 	}
+	input.AdditionalModelRequestFields = reasoningFields(m, req.ReasoningEffort)
 
 	if toolCfg, err := translateToolConfig(req); err != nil {
 		return nil, err
@@ -66,6 +68,7 @@ func TranslateStreamRequest(ctx context.Context, req *openai.ChatCompletionReque
 	if inferCfg := translateInferenceConfig(req, m); inferCfg != nil {
 		input.InferenceConfig = inferCfg
 	}
+	input.AdditionalModelRequestFields = reasoningFields(m, req.ReasoningEffort)
 
 	if toolCfg, err := translateToolConfig(req); err != nil {
 		return nil, err
@@ -276,6 +279,32 @@ func appendOrCoalesce(messages []types.Message, role types.ConversationRole, con
 		Role:    role,
 		Content: content,
 	})
+}
+
+func reasoningFields(m models.Resolved, effort string) document.Interface {
+	if !m.Reasoning || effort == "" {
+		return nil
+	}
+	vendor, name, _ := strings.Cut(m.ID, ".")
+	switch vendor {
+	case "global", "us", "eu", "ap":
+		vendor, name, _ = strings.Cut(name, ".")
+	}
+	switch vendor {
+	case "anthropic":
+		return document.NewLazyDocument(map[string]any{
+			"thinking":      map[string]string{"type": "adaptive"},
+			"output_config": map[string]string{"effort": effort},
+		})
+	case "openai":
+		if strings.HasPrefix(name, "gpt-oss-") {
+			return document.NewLazyDocument(map[string]string{"reasoning_effort": effort})
+		}
+		return document.NewLazyDocument(map[string]any{
+			"reasoning": map[string]string{"effort": effort},
+		})
+	}
+	return nil
 }
 
 func translateInferenceConfig(req *openai.ChatCompletionRequest, m models.Resolved) *types.InferenceConfiguration {

@@ -16,11 +16,16 @@ type Request struct {
 	Input           []InputItem     `json:"input"`
 	Instructions    string          `json:"instructions,omitempty"`
 	MaxOutputTokens *int32          `json:"max_output_tokens,omitempty"`
+	Reasoning       *reasoning      `json:"reasoning,omitempty"`
 	Temperature     *float32        `json:"temperature,omitempty"`
 	TopP            *float32        `json:"top_p,omitempty"`
 	Stream          bool            `json:"stream,omitempty"`
 	Tools           []Tool          `json:"tools,omitempty"`
 	ToolChoice      json.RawMessage `json:"tool_choice,omitempty"`
+}
+
+type reasoning struct {
+	Effort string `json:"effort"`
 }
 
 // InputItem is one element of the `input` array. The Responses API models a

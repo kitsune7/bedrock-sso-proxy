@@ -5,14 +5,76 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"reflect"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime/document"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime/types"
 
+	"bedrock-sso-proxy/internal/config"
 	"bedrock-sso-proxy/internal/models"
 	"bedrock-sso-proxy/internal/openai"
 )
+
+func TestTranslateReasoningEffort(t *testing.T) {
+	registry := models.NewRegistry(&config.Config{CrossRegion: true})
+	for _, tc := range []struct {
+		model, effort, want string
+	}{
+		{"gpt-6.3-astra", "xhigh", `{"reasoning":{"effort":"xhigh"}}`},
+		{"us.openai.gpt-6.2-sol", "high", `{"reasoning":{"effort":"high"}}`},
+		{"gpt-6-luna", "none", `{"reasoning":{"effort":"none"}}`},
+		{"claude-sonnet-5-6:latest", "low", `{"output_config":{"effort":"low"},"thinking":{"type":"adaptive"}}`},
+		{"gpt-oss-120b", "medium", `{"reasoning_effort":"medium"}`},
+		{"claude-sonnet-4-5", "high", ""},
+		{"claude-sonnet-5-6", "", ""},
+	} {
+		t.Run(tc.model+"/"+tc.effort, func(t *testing.T) {
+			req := &openai.ChatCompletionRequest{
+				ReasoningEffort: tc.effort,
+				Messages:        []openai.Message{{Role: "user", Content: json.RawMessage(`"hi"`)}},
+			}
+			m := registry.Resolve(tc.model)
+			regular, err := TranslateRequest(t.Context(), req, m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			stream, err := TranslateStreamRequest(t.Context(), req, m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for mode, fields := range map[string]document.Interface{
+				"regular": regular.AdditionalModelRequestFields,
+				"stream":  stream.AdditionalModelRequestFields,
+			} {
+				var got []byte
+				if fields != nil {
+					got, err = fields.MarshalSmithyDocument()
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				if tc.want == "" {
+					if fields != nil {
+						t.Errorf("%s additionalModelRequestFields = %s, want omitted", mode, got)
+					}
+					continue
+				}
+				var actual, expected map[string]any
+				if err := json.Unmarshal(got, &actual); err != nil {
+					t.Fatalf("%s additionalModelRequestFields: %v", mode, err)
+				}
+				if err := json.Unmarshal([]byte(tc.want), &expected); err != nil {
+					t.Fatal(err)
+				}
+				if !reflect.DeepEqual(actual, expected) {
+					t.Errorf("%s additionalModelRequestFields = %s, want %s", mode, got, tc.want)
+				}
+			}
+		})
+	}
+}
 
 func TestTranslateInferenceConfig_DropsSamplingParams(t *testing.T) {
 	temp := float32(0.7)

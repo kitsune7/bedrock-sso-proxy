@@ -32,6 +32,10 @@ func TranslateRequest(ctx context.Context, req *openai.ChatCompletionRequest, m 
 		MaxOutputTokens: m.AdjustMaxTokens(req.MaxTokens),
 	}
 
+	if m.Reasoning && req.ReasoningEffort != "" {
+		out.Reasoning = &reasoning{Effort: req.ReasoningEffort}
+	}
+
 	if !m.NoSampling {
 		out.Temperature = req.Temperature
 		out.TopP = req.TopP

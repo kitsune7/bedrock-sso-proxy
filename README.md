@@ -143,6 +143,12 @@ http://localhost:8000/v1
 
 The proxy does not validate an OpenAI API key. If your client requires one, use any placeholder value.
 
+For supported reasoning models, pass `"reasoning_effort": "low"` (or another
+level supported by the selected model) in the Chat Completions request, with or
+without streaming. The proxy translates it to the Bedrock model's request
+format. Omit it to preserve the model's default. Not every model supports
+`none`, `xhigh`, or `max`; the proxy does not silently downgrade them.
+
 ## Ollama-Compatible Usage
 
 List models:

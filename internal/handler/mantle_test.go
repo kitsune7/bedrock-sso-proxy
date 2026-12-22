@@ -76,7 +76,7 @@ func TestChatHandler_DispatchesGPT5ToMantle(t *testing.T) {
 
 	h := NewChatHandler(auth.NewManagerFromConfig(cfg), testRegistry(), &config.Config{})
 
-	body := `{"model":"gpt-5.5","max_tokens":30,"temperature":0.7,
+	body := `{"model":"gpt-5.5","max_tokens":30,"temperature":0.7,"reasoning_effort":"high",
 	          "messages":[{"role":"system","content":"be terse"},
 	                      {"role":"user","content":"ping"}]}`
 	rec := httptest.NewRecorder()
@@ -95,6 +95,9 @@ func TestChatHandler_DispatchesGPT5ToMantle(t *testing.T) {
 	}
 	if upstream.Temperature != nil {
 		t.Errorf("temperature = %v, want dropped for gpt-5.5", *upstream.Temperature)
+	}
+	if upstream.Reasoning == nil || upstream.Reasoning.Effort != "high" {
+		t.Errorf("reasoning = %+v, want effort high", upstream.Reasoning)
 	}
 	if upstream.Instructions != "be terse" {
 		t.Errorf("instructions = %q", upstream.Instructions)
